@@ -1,0 +1,23 @@
+{
+  "protocols": {
+    "vless-reality": "VLESS + Reality",
+    "shadowsocks": "Shadowsocks (2022)",
+    "trojan": "Trojan",
+    "hysteria2": "Hysteria 2",
+    "wireguard": "WireGuard",
+    "amneziawg": "AmneziaWG",
+    "openvpn": "OpenVPN"
+  },
+  "operators": {
+    "mts": "МТС",
+    "beeline": "Билайн",
+    "megafon": "МегаФон",
+    "t2": "Т2",
+    "yota": "Yota",
+    "rostelecom": "Ростелеком",
+    "domru": "Дом.ру",
+    "other": "Другой провайдер"
+  },
+  "networks": ["mobile", "home"],
+  "sources": ["probe", "report"]
+}
