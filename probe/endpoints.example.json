@@ -1,0 +1,36 @@
+[
+  {
+    "protocol": "vless-reality",
+    "tag": "probe",
+    "outbounds": [
+      {
+        "type": "vless",
+        "tag": "probe",
+        "server": "203.0.113.10",
+        "server_port": 443,
+        "uuid": "00000000-0000-0000-0000-000000000000",
+        "flow": "xtls-rprx-vision",
+        "tls": {
+          "enabled": true,
+          "server_name": "example.com",
+          "utls": { "enabled": true, "fingerprint": "chrome" },
+          "reality": { "enabled": true, "public_key": "PUBLIC_KEY", "short_id": "0123abcd" }
+        }
+      }
+    ]
+  },
+  {
+    "protocol": "shadowsocks",
+    "tag": "probe",
+    "outbounds": [
+      {
+        "type": "shadowsocks",
+        "tag": "probe",
+        "server": "203.0.113.10",
+        "server_port": 8388,
+        "method": "2022-blake3-aes-128-gcm",
+        "password": "BASE64_KEY"
+      }
+    ]
+  }
+]
