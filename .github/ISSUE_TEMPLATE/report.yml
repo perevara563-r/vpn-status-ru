@@ -1,0 +1,54 @@
+name: Сообщение о работе протокола
+description: Протокол работает или не работает у вашего оператора
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: Не указывайте адреса серверов, ключи и название своего VPN-сервиса.
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: Протокол
+      options: [VLESS + Reality, Shadowsocks, Trojan, Hysteria 2, WireGuard, AmneziaWG, OpenVPN, Другой]
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Оператор или провайдер
+      placeholder: МТС
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Сеть
+      options: [Мобильный интернет, Домашний интернет]
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Регион и город
+      placeholder: Новосибирская область, Новосибирск
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Дата и время
+      placeholder: 18.12.2026, 10:30 по местному времени
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Результат
+      options: [Работает, Работает с перебоями, Не подключается]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Подробности
+      description: Приложение, что видно на экране, работает ли тот же протокол через другую сеть.
