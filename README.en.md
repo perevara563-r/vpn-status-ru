@@ -1,4 +1,4 @@
-# VPN Status RU
+# VPN Status RU: which VPN protocols are blocked in Russia
 
 A reference on which VPN protocols are blocked in Russia, when and how. Every event has a date and a source link,
 and the history is kept in this repository.
