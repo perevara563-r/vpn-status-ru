@@ -3,8 +3,8 @@
 A reference on which VPN protocols are blocked in Russia, when and how. Every event has a date and a source link,
 and the history is kept in this repository.
 
-Maintained by [vpnzamer](https://vpnzamer.com/), a Russian-language VPN rating by price and terms that checks
-the availability of VPN services' websites every 5 minutes ([site status](https://vpnzamer.com/status/)).
+Maintained by [vpnzamer](https://vpnzamer.com/), a VPN service rating. Here vpnzamer checks which VPN protocols
+work on Russian networks and keeps a timeline of blocking.
 
 [Русский](README.md) · [Timeline (RU)](docs/timeline.md) · [Measurement methodology](METHODOLOGY.md)
 
