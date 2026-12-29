@@ -6,7 +6,7 @@ and the history is kept in this repository.
 Maintained by [vpnzamer](https://vpnzamer.com/), a VPN service rating. Here vpnzamer checks which VPN protocols
 work on Russian networks and keeps a timeline of blocking.
 
-[Website](https://perevara563-r.github.io/vpn-status-ru/en/) · [Русский](README.md) · [Timeline (RU)](docs/timeline.md) · [Measurement methodology](METHODOLOGY.md)
+[vpnzamer website](https://vpnzamer.com/) · [Русский](README.md) · [Timeline (RU)](docs/timeline.md) · [Measurement methodology](METHODOLOGY.md)
 
 ## Summary
 
