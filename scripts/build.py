@@ -180,7 +180,8 @@ def build_site(root, cells, d, today):
             "В скобках: успешных проверок из всех.</p>")
 
     def link(kind, key):
-        return f'<a href="{base}{kind}/{key}/">{html.escape(d[kind + "s"][key])}</a>'
+        page = sitegen.operator_page(key) if kind == "operator" else key
+        return f'<a href="{base}{kind}/{page}/">{html.escape(d[kind + "s"][key])}</a>'
 
     status = {"operators": {}, "lines": []}
     if cells:

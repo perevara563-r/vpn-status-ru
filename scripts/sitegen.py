@@ -10,6 +10,13 @@ MATCH = {
     "vless-reality": r"VLESS|Reality", "shadowsocks": r"Shadowsocks", "trojan": r"Trojan",
     "hysteria2": r"Hysteria", "wireguard": r"WireGuard", "amneziawg": r"AmneziaWG", "openvpn": r"OpenVPN",
 }
+# Pages in docs/operators/: how the operators are named in the timeline, their codes in dict.json
+OPERATORS = {
+    "mts": ("МТС", r"МТС", ("mts",)), "megafon": ("МегаФон", r"МегаФон", ("megafon",)),
+    "beeline": ("Билайн", r"Билайн", ("beeline",)), "rostelecom": ("Ростелеком", r"Ростелеком", ("rostelecom",)),
+    "t2-yota": ("Т2 и Yota", r"Tele2|Т2|Yota", ("t2", "yota")),
+}
+LATEST = 6  # events shown on the "not working" page
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 PAGE = """<!doctype html>
@@ -92,6 +99,11 @@ def table(head, rows, resolve):
     return "\n".join(out + ["</table></div>"])
 
 
+def operator_page(code):
+    """Page slug for an operator code; some operators share a page."""
+    return next((slug for slug, (_, _, codes) in OPERATORS.items() if code in codes), code)
+
+
 def section(md, heading):
     """Text under one level-2 heading, without the heading."""
     m = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", md, re.M | re.S)
@@ -129,6 +141,8 @@ def build(root, d, status):
     urls = {"README.md": "", "README.en.md": "en/", "docs/timeline.md": "timeline/",
             "METHODOLOGY.md": "methodology/"}
     urls.update({f"docs/protocols/{p}.md": f"protocol/{p}/" for p in d["protocols"]})
+    urls["docs/not-working.md"] = "vpn-not-working/"
+    urls.update({f"docs/operators/{o}.md": f"operator/{o}/" for o in OPERATORS})
     sitemap = []
 
     def read(src):
@@ -171,8 +185,7 @@ def build(root, d, status):
             footer = ('Maintained by <a href="https://vpnzamer.com/">vpnzamer</a>. Data: CC BY 4.0. '
                       f'<a href="{repo}">GitHub</a>')
         else:
-            menu = [("", "VPN Status RU"), ("timeline/", "Хронология"), ("methodology/", "Методика"),
-                    ("en/", "English")]
+            menu = [("", "VPN Status RU"), ("vpn-not-working/", "Не работает VPN"), ("timeline/", "Хронология"), ("methodology/", "Методика"), ("en/", "English")]
             footer = ('Проект ведёт <a href="https://vpnzamer.com/">vpnzamer</a>. Данные открыты по лицензии '
                       f'CC BY 4.0: <a href="{base}timeline.json">timeline.json</a>, '
                       f'<a href="{base}status.json">status.json</a>. <a href="{repo}">Репозиторий на GitHub</a>.')
@@ -204,6 +217,8 @@ def build(root, d, status):
     year = max(r["period"] for r in rows)
     intro = readme.split("\n## ", 1)[0].split("\n\n")
     body = render("\n\n".join(p for p in intro if "](README.en.md)" not in p), link)
+    body += "\n<h2>Не работает VPN: с чего начать</h2>\n"
+    body += render(section(readme, "Не работает VPN: с чего начать"), link)
     body += "\n<h2>Какие VPN-протоколы блокируют в России</h2>\n"
     body += render(section(readme, "Какие VPN-протоколы блокируют"), link)
     if status.get("index"):
@@ -230,6 +245,26 @@ def build(root, d, status):
     en = "\n\n".join(p for p in read("README.en.md").split("\n\n") if "](README.md)" not in p)
     write("en/", pages["en"], render(en, resolver("README.en.md")), files=["README.en.md"], lang="en")
 
+    src = "docs/not-working.md"
+    body = (render(read(src), resolver(src)) + "\n<h2>Последние события</h2>\n" + events(rows[::-1][:LATEST])
+            + f'\n<p><a href="{base}timeline/">Вся хронология с 2017 года</a></p>')
+    write("vpn-not-working/", pages["not-working"], body, files=[src, "docs/timeline.md"],
+          ld=[crumbs("Не работает VPN", "vpn-not-working/")])
+
+    measured = status.get("operators", {})
+    for slug, (name, pattern, codes) in OPERATORS.items():
+        src, rel = f"docs/operators/{slug}.md", f"operator/{slug}/"
+        body = render(read(src), resolver(src))
+        for code in codes:
+            if code in measured:
+                body += f"\n<h2>Измерения: {html.escape(measured[code][0])}</h2>\n{measured[code][1]}"
+        body += (f"\n<h2>Источники: события, где назван оператор {html.escape(name)}</h2>\n"
+                 + events([r for r in rows if re.search(pattern, r["event"])][::-1]))
+        body += "\n<h2>Другие операторы</h2>\n<ul>" + "".join(
+            f'<li><a href="{base}operator/{o}/">Не работает VPN: {html.escape(v[0])}</a></li>'
+            for o, v in OPERATORS.items() if o != slug) + "</ul>"
+        write(rel, pages[f"operator/{slug}"], body, files=[src, "docs/timeline.md"], ld=[crumbs(name, rel)])
+
     for p, name in d["protocols"].items():
         src, rel = f"docs/protocols/{p}.md", f"protocol/{p}/"
         body = render(read(src), resolver(src))
@@ -243,7 +278,9 @@ def build(root, d, status):
             for q, n in d["protocols"].items() if q != p) + "</ul>"
         write(rel, pages[p], body, files=[src, "docs/timeline.md"] if picked else [src], ld=[crumbs(name, rel)])
 
-    for o, (name, block) in status.get("operators", {}).items():
+    for o, (name, block) in measured.items():
+        if operator_page(o) in OPERATORS:
+            continue
         title = f"Какие VPN-протоколы работают на {name}"
         write(f"operator/{o}/", {"title": title, "description": f"{name}: результаты проверок VPN-протоколов."},
               f"<h1>{html.escape(title)}</h1>\n{block}")
@@ -262,7 +299,8 @@ def build(root, d, status):
         + "</urlset>\n", encoding="utf-8")
     llms = ["# VPN Status RU", "", "> " + pages["index"]["description"] + " Лицензия данных: CC BY 4.0.", "",
             "## Страницы", ""]
-    for key, rel in [("timeline", "timeline/")] + [(p, f"protocol/{p}/") for p in d["protocols"]] + [
+    for key, rel in [("not-working", "vpn-not-working/"), ("timeline", "timeline/")] + [
+            (f"operator/{o}", f"operator/{o}/") for o in OPERATORS] + [(p, f"protocol/{p}/") for p in d["protocols"]] + [
             ("methodology", "methodology/")]:
         llms.append(f"- [{pages[key]['title']}]({base}{rel}): {pages[key]['description']}")
     if status.get("lines"):
