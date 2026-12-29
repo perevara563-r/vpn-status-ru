@@ -1,0 +1,52 @@
+{
+  "base_url": "https://perevara563-r.github.io/vpn-status-ru/",
+  "repo_url": "https://github.com/perevara563-r/vpn-status-ru",
+  "google_verification": "",
+  "yandex_verification": "",
+  "pages": {
+    "index": {
+      "title": "VPN Status RU: какие VPN-протоколы блокируют в России",
+      "description": "Какие VPN-протоколы блокируют в России: VLESS + Reality, AmneziaWG, WireGuard, OpenVPN, Shadowsocks, Hysteria 2. Даты блокировок и источники."
+    },
+    "timeline": {
+      "title": "Хронология блокировок VPN в России с 2017 года",
+      "description": "Когда в России блокировали VPN: события с 2017 по 2026 год по датам, протоколам и операторам, со ссылкой на источник для каждого."
+    },
+    "methodology": {
+      "title": "Как VPN Status RU проверяет VPN-протоколы: методика",
+      "description": "Как проект VPN Status RU измеряет, работает ли VPN-протокол у российского оператора: порядок проверки, пороги состояний и ограничения."
+    },
+    "en": {
+      "title": "VPN Status RU: VPN protocols blocked in Russia",
+      "description": "Which VPN protocols are blocked in Russia, when and how: VLESS Reality, AmneziaWG, WireGuard, OpenVPN, Shadowsocks. Dated events with sources."
+    },
+    "vless-reality": {
+      "title": "Работает ли VLESS Reality в России: даты блокировок",
+      "description": "Работает ли VLESS + Reality в России: блокировки с ноября 2025 года по датам, доля успешных подключений и как протокол распознают ТСПУ."
+    },
+    "amneziawg": {
+      "title": "Работает ли AmneziaWG в России: даты блокировок",
+      "description": "Работает ли AmneziaWG в России: волна блокировок 25.07.2026, доля успешных подключений осенью 2026 года и как протокол распознают."
+    },
+    "hysteria2": {
+      "title": "Работает ли Hysteria 2 в России: даты блокировок",
+      "description": "Работает ли Hysteria 2 в России: сбои Salamander в июне 2026 года, проверка открытых ключей в ноябре 2026 года и зависимость от QUIC."
+    },
+    "trojan": {
+      "title": "Trojan в России: что известно о блокировках",
+      "description": "Блокируют ли протокол Trojan в России: что есть в открытых источниках, как протокол выглядит снаружи и почему точного ответа пока нет."
+    },
+    "shadowsocks": {
+      "title": "Работает ли Shadowsocks в России: даты блокировок",
+      "description": "Работает ли Shadowsocks в России: сообщения о блокировках с октября 2023 года по датам и регионам, и как распознают протокол и Outline."
+    },
+    "wireguard": {
+      "title": "Работает ли WireGuard в России: даты блокировок",
+      "description": "Работает ли WireGuard в России: массовые блокировки с 7 августа 2023 года по датам, со ссылками на источники, и как протокол распознают."
+    },
+    "openvpn": {
+      "title": "Работает ли OpenVPN в России: даты блокировок",
+      "description": "Работает ли OpenVPN в России: блокировки с начала 2023 года по датам и операторам, со ссылками на источники, и как протокол распознают."
+    }
+  }
+}
