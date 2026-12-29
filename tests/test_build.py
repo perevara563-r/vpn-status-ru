@@ -65,6 +65,8 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(readme.split(build.END)[1], source.split(build.END)[1])
         self.assertTrue((self.root / "site" / "protocol" / "wireguard" / "index.html").exists())
         self.assertTrue((self.root / "site" / "operator" / "mts" / "index.html").exists())
+        mts = (self.root / "site" / "operator" / "mts" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("не работает (0/3)", mts)
         self.assertIn("WireGuard, МТС: не работает", (self.root / "site" / "llms.txt").read_text(encoding="utf-8"))
 
     def test_site_for_search(self):
