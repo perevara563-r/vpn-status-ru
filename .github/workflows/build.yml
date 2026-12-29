@@ -15,17 +15,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # page dates come from the git history
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover tests
       - run: python3 scripts/build.py
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
-        with:
-          path: site
       - name: Commit the refreshed table
         if: github.event_name != 'pull_request'
         run: |
@@ -35,18 +29,3 @@ jobs:
             git commit -m "chore refresh status table" README.md
             git push
           fi
-
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    concurrency: pages
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
