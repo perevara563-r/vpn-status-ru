@@ -6,19 +6,19 @@ and the history is kept in this repository.
 Maintained by [vpnzamer](https://vpnzamer.com/), a VPN service rating. Here vpnzamer checks which VPN protocols
 work on Russian networks and keeps a timeline of blocking.
 
-[Русский](README.md) · [Timeline (RU)](docs/timeline.md) · [Measurement methodology](METHODOLOGY.md)
+[Website](https://perevara563-r.github.io/vpn-status-ru/en/) · [Русский](README.md) · [Timeline (RU)](docs/timeline.md) · [Measurement methodology](METHODOLOGY.md)
 
 ## Summary
 
 | Protocol | What is known |
 |---|---|
-| VLESS + Reality | Blocked in waves since November 2025; stopped working on wired networks on 17–18 Feb 2026 |
-| AmneziaWG | Signature-based blocking, applied per region and provider; a wave on 25 Jul 2026 |
-| Hysteria 2 | Depends on how the operator treats UDP and QUIC |
-| Trojan | No dated measurements found in open sources |
-| Shadowsocks | Blocked since October 2023 |
-| WireGuard | Mass blocking since August 2023 |
-| OpenVPN | Mass blocking since August 2023 |
+| [VLESS + Reality](docs/protocols/vless-reality.md) | Blocked in waves since November 2025; stopped working on wired networks on 17–18 Feb 2026 |
+| [AmneziaWG](docs/protocols/amneziawg.md) | Signature-based blocking, applied per region and provider; a wave on 25 Jul 2026 |
+| [Hysteria 2](docs/protocols/hysteria2.md) | Depends on how the operator treats UDP and QUIC |
+| [Trojan](docs/protocols/trojan.md) | No dated measurements found in open sources |
+| [Shadowsocks](docs/protocols/shadowsocks.md) | Blocked since October 2023 |
+| [WireGuard](docs/protocols/wireguard.md) | Mass blocking since August 2023 |
+| [OpenVPN](docs/protocols/openvpn.md) | Mass blocking since August 2023 |
 
 Protocol pages and the full timeline with sources are in Russian, in `docs/`.
 
