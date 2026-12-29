@@ -9,7 +9,11 @@ import html
 import json
 import pathlib
 import re
+import shutil
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sitegen  # noqa: E402
 
 WINDOW_DAYS = 3      # checks older than this do not count towards the status
 MIN_CHECKS = 3       # fewer checks in the window -> "no data"
@@ -154,25 +158,6 @@ def update_readme(root, block):
     return changed
 
 
-PAGE = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}">
-<style>
-body{{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}}
-table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}
-a{{color:#0b57d0}}footer{{margin-top:3rem;color:#555;font-size:.9rem}}
-@media(prefers-color-scheme:dark){{body{{color:#e8e8e8;background:#111}}td,th{{border-color:#444}}a{{color:#8ab4f8}}footer{{color:#aaa}}}}
-</style></head><body>
-<p><a href="{up}">VPN Status RU</a></p>
-<h1>{h1}</h1>
-{body}
-<footer>Данные открыты по лицензии CC BY 4.0. Проверено: {stamp}. Ситуация меняется, смотрите дату проверки.
-<a href="{up}status.json">status.json</a></footer>
-</body></html>
-"""
-
-
 def html_table(head, rows):
     out = ["<table><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in head) + "</tr>"]
     for row in rows:
@@ -187,71 +172,46 @@ def last_text(cell):
 
 
 def build_site(root, cells, d, today):
-    site = root / "site"
     stamp = today.strftime("%d.%m.%Y")
+    base = json.loads((root / "data" / "pages.json").read_text(encoding="utf-8"))["base_url"]
     protocols = used(cells, 0, list(d["protocols"]))
     operators = used(cells, 1, list(d["operators"]))
+    note = (f"<p>Состояние на {stamp}, по проверкам за последние {WINDOW_DAYS} дня. "
+            "В скобках: успешных проверок из всех.</p>")
 
-    def write(rel, title, desc, h1, body, up):
-        path = site / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(PAGE.format(title=html.escape(title), desc=html.escape(desc),
-                                    h1=html.escape(h1), body=body, up=up, stamp=stamp),
-                        encoding="utf-8")
+    def link(kind, key):
+        return f'<a href="{base}{kind}/{key}/">{html.escape(d[kind + "s"][key])}</a>'
 
+    status = {"operators": {}, "lines": []}
     if cells:
-        head = ["Протокол"] + [d["operators"][o] for o in operators]
-        rows = [[f'<a href="protocol/{p}/">{html.escape(d["protocols"][p])}</a>']
-                + [html.escape(cell_text(cells.get((p, o)))) for o in operators]
-                for p in protocols]
-        body = (f"<p>Состояние на {stamp}, по проверкам за последние {WINDOW_DAYS} дня. "
-                "В скобках: успешных проверок из всех.</p>" + html_table(head, rows)
-                + "<p>По операторам: " + ", ".join(
-                    f'<a href="operator/{o}/">{html.escape(d["operators"][o])}</a>' for o in operators)
-                + "</p>")
-    else:
-        body = "<p>Проверок пока нет. Таблица появится с первыми записями.</p>"
-    write("index.html", "Какие протоколы VPN работают в России сегодня",
-          "Открытые данные о том, какие протоколы VPN работают у российских операторов, с датой каждой проверки.",
-          "Какие протоколы VPN работают в России сегодня", body, "./")
-
+        status["index"] = note + html_table(
+            ["Протокол"] + [d["operators"][o] for o in operators],
+            [[link("protocol", p)] + [html.escape(cell_text(cells.get((p, o)))) for o in operators]
+             for p in protocols]) + "<p>По операторам: " + ", ".join(link("operator", o) for o in operators) + "</p>"
     for p in protocols:
-        name = d["protocols"][p]
-        rows = [[f'<a href="../../operator/{o}/">{html.escape(d["operators"][o])}</a>',
-                 html.escape(cell_text(cells.get((p, o)))), last_text(cells.get((p, o)))]
-                for o in operators if (p, o) in cells]
-        write(f"protocol/{p}/index.html", f"Работает ли {name} в России: состояние на {stamp}",
-              f"{name}: результаты проверок у российских операторов на {stamp}.",
-              f"Работает ли {name} в России", html_table(["Оператор", "Состояние", "Последняя проверка"], rows),
-              "../../")
+        status[p] = note + html_table(["Оператор", "Состояние", "Последняя проверка"], [
+            [link("operator", o), html.escape(cell_text(cells[(p, o)])), last_text(cells[(p, o)])]
+            for o in operators if (p, o) in cells])
     for o in operators:
-        name = d["operators"][o]
-        rows = [[f'<a href="../../protocol/{p}/">{html.escape(d["protocols"][p])}</a>',
-                 html.escape(cell_text(cells.get((p, o)))), last_text(cells.get((p, o)))]
-                for p in protocols if (p, o) in cells]
-        write(f"operator/{o}/index.html", f"Какие протоколы VPN работают на {name}: состояние на {stamp}",
-              f"{name}: результаты проверок протоколов VPN на {stamp}.",
-              f"Какие протоколы VPN работают на {name}",
-              html_table(["Протокол", "Состояние", "Последняя проверка"], rows), "../../")
+        status["operators"][o] = (d["operators"][o], note + html_table(
+            ["Протокол", "Состояние", "Последняя проверка"], [
+                [link("protocol", p), html.escape(cell_text(cells[(p, o)])), last_text(cells[(p, o)])]
+                for p in protocols if (p, o) in cells]))
+    for (p, o), c in sorted(cells.items()):
+        status["lines"].append(f"- {d['protocols'][p]}, {d['operators'][o]}: {STATUS_RU[c['status']]} "
+                               f"({c['ok']} из {c['total']} проверок, последняя {last_text(c)})")
 
-    status = {
+    site = root / "site"
+    shutil.rmtree(site, ignore_errors=True)
+    sitegen.build(root, d, status)
+    data = {
         "generated": today.isoformat(), "window_days": WINDOW_DAYS, "min_checks": MIN_CHECKS,
         "license": "CC BY 4.0",
         "cells": [{"protocol": p, "operator": o, "status": c["status"], "ok": c["ok"],
                    "total": c["total"], "regions": sorted(c["regions"]),
                    "last_check": c["last"].isoformat()} for (p, o), c in sorted(cells.items())],
     }
-    (site / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n",
-                                      encoding="utf-8")
-    llms = ["# VPN Status RU", "",
-            "> Открытые данные о том, какие протоколы VPN работают у российских операторов. "
-            f"Состояние на {stamp}, окно {WINDOW_DAYS} дня. Лицензия данных: CC BY 4.0.", ""]
-    for (p, o), c in sorted(cells.items()):
-        llms.append(f"- {d['protocols'][p]}, {d['operators'][o]}: {STATUS_RU[c['status']]} "
-                    f"({c['ok']} из {c['total']} проверок, последняя {last_text(c)})")
-    if not cells:
-        llms.append("- Проверок пока нет.")
-    (site / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
+    (site / "status.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main(argv=None):
