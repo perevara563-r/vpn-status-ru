@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -24,8 +25,9 @@ class BuildTest(unittest.TestCase):
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp())
         (self.root / "data" / "checks").mkdir(parents=True)
-        shutil.copy(ROOT / "data" / "dict.json", self.root / "data" / "dict.json")
-        (self.root / "README.md").write_text(f"x\n{build.START}\n{build.END}\ny\n", encoding="utf-8")
+        for name in ("data/dict.json", "data/pages.json", "README.md", "README.en.md", "METHODOLOGY.md"):
+            shutil.copy(ROOT / name, self.root / name)
+        shutil.copytree(ROOT / "docs", self.root / "docs")
         self.addCleanup(shutil.rmtree, self.root)
 
     def write(self, day, records):
@@ -58,10 +60,41 @@ class BuildTest(unittest.TestCase):
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         self.assertIn("| VLESS + Reality | 🟡 с перебоями (3/4) |", readme)
         self.assertIn("| WireGuard | 🔴 не работает (0/3) |", readme)
-        self.assertTrue(readme.startswith("x\n") and readme.endswith("y\n"))
+        source = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(readme.split(build.START)[0], source.split(build.START)[0])
+        self.assertEqual(readme.split(build.END)[1], source.split(build.END)[1])
         self.assertTrue((self.root / "site" / "protocol" / "wireguard" / "index.html").exists())
         self.assertTrue((self.root / "site" / "operator" / "mts" / "index.html").exists())
         self.assertIn("WireGuard, МТС: не работает", (self.root / "site" / "llms.txt").read_text(encoding="utf-8"))
+
+    def test_site_for_search(self):
+        self.assertEqual(self.run_build(), 0)
+        site = self.root / "site"
+        conf = json.loads((ROOT / "data" / "pages.json").read_text(encoding="utf-8"))
+        base = conf["base_url"]
+        sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+        urls = re.findall(r"<loc>(.*?)</loc>", sitemap)
+        self.assertEqual(len(urls), len(conf["pages"]))
+        titles = set()
+        for path in site.rglob("*.html"):
+            text = path.read_text(encoding="utf-8")
+            titles.add(re.search(r"<title>(.*?)</title>", text)[1])
+            self.assertEqual(text.count("<h1>"), 1, path)
+            for block in re.findall(r'ld\+json">(.*?)</script>', text):
+                json.loads(block)
+            for href in re.findall(r'href="([^"]+)"', text):
+                if href.startswith(base):
+                    target = site / href[len(base):]
+                    self.assertTrue((target / "index.html").exists() or target.is_file(), f"{path}: {href}")
+            if path.name != "404.html":
+                rel = path.parent.relative_to(site).as_posix()
+                self.assertIn(base + ("" if rel == "." else rel + "/"), urls)
+        self.assertEqual(len(titles), len(urls) + 1)
+        for key, page in conf["pages"].items():
+            self.assertLessEqual(len(page["title"]), 57, key)
+            self.assertTrue(70 <= len(page["description"]) <= 160, key)
+        wireguard = (site / "protocol" / "wireguard" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("istories.media", wireguard)
 
     def test_bad_records_fail(self):
         self.write("2026-12-18", [rec("2026-12-18", True, protocol="nope"),
